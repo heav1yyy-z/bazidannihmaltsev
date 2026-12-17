@@ -1,0 +1,159 @@
+@startuml
+entity customers {
+  * customer_id : bigserial
+  --
+  full_name : varchar
+  phone : varchar
+  bonus_points : int
+}
+
+entity addresses {
+  * address_id : bigserial
+  --
+  customer_id : bigint <<FK>>
+  district : varchar
+  street : varchar
+  house : varchar
+}
+
+entity pizzas {
+  * pizza_id : bigserial
+  --
+  title : varchar
+}
+
+entity pizza_sizes {
+  * size_id : smallserial
+  --
+  name : varchar
+  diameter_cm : smallint
+}
+
+entity pizza_variants {
+  * variant_id : bigserial
+  --
+  pizza_id : bigint <<FK>>
+  size_id : smallint <<FK>>
+  price : numeric
+}
+
+entity toppings {
+  * topping_id : bigserial
+  --
+  title : varchar
+  price : numeric
+}
+
+entity ingredients {
+  * ingredient_id : bigserial
+  --
+  title : varchar
+  stock_qty : numeric
+}
+
+entity recipes {
+  * recipe_id : bigserial
+  --
+  variant_id : bigint <<FK>>
+  ingredient_id : bigint <<FK>>
+  amount_needed : numeric
+}
+
+entity suppliers {
+  * supplier_id : bigserial
+  --
+  company_name : varchar
+}
+
+entity ingredient_supplies {
+  * supply_id : bigserial
+  --
+  supplier_id : bigint <<FK>>
+  ingredient_id : bigint <<FK>>
+  qty_received : numeric
+}
+
+entity promo_codes {
+  * promo_id : bigserial
+  --
+  code : varchar
+}
+
+entity orders {
+  * order_id : bigserial
+  --
+  customer_id : bigint <<FK>>
+  address_id : bigint <<FK>>
+  promo_id : bigint <<FK>>
+  status : varchar
+  total_amount : numeric
+}
+
+entity order_items {
+  * order_item_id : bigserial
+  --
+  order_id : bigint <<FK>>
+  variant_id : bigint <<FK>>
+  quantity : int
+  unit_price : numeric
+}
+
+entity order_item_toppings {
+  * order_item_id : bigint <<FK>>
+  * topping_id : bigint <<FK>>
+  --
+  quantity : int
+}
+
+entity couriers {
+  * courier_id : bigserial
+  --
+  full_name : varchar
+  district : varchar
+}
+
+entity deliveries {
+  * delivery_id : bigserial
+  --
+  order_id : bigint <<FK>>
+  courier_id : bigint <<FK>>
+  dispatched_at : timestamptz
+  delivered_at : timestamptz
+}
+
+entity payments {
+  * payment_id : bigserial
+  --
+  order_id : bigint <<FK>>
+  method : varchar
+  amount : numeric
+}
+
+entity reviews {
+  * review_id : bigserial
+  --
+  order_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  rating : smallint
+}
+
+customers ||--o{ addresses
+customers ||--o{ orders
+addresses ||--o{ orders
+promo_codes |o--o{ orders
+orders ||--o{ order_items
+pizzas ||--o{ pizza_variants
+pizza_sizes ||--o{ pizza_variants
+pizza_variants ||--o{ order_items
+order_items ||--o{ order_item_toppings
+toppings ||--o{ order_item_toppings
+pizza_variants ||--o{ recipes
+ingredients ||--o{ recipes
+suppliers ||--o{ ingredient_supplies
+ingredients ||--o{ ingredient_supplies
+orders ||--|| deliveries
+couriers ||--o{ deliveries
+orders ||--o{ payments
+orders ||--o| reviews
+customers ||--o{ reviews
+@enduml
